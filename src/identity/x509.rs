@@ -4,6 +4,7 @@
 
 use core::{
     convert::Infallible,
+    fmt::{self, Debug},
     ops::{Deref, DerefMut},
 };
 
@@ -12,14 +13,27 @@ use mls_rs_codec::{MlsDecode, MlsEncode, MlsSize};
 
 use super::{Credential, CredentialType, MlsCredential};
 
-#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, MlsSize, MlsEncode, MlsDecode)]
+#[derive(Clone, PartialEq, Eq, Hash, PartialOrd, Ord, MlsSize, MlsEncode, MlsDecode)]
 #[cfg_attr(feature = "arbitrary", derive(arbitrary::Arbitrary))]
 #[cfg_attr(
     all(feature = "ffi", not(test)),
     safer_ffi_gen::ffi_type(clone, opaque)
 )]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 /// X.509 certificate in DER format.
-pub struct DerCertificate(#[mls_codec(with = "mls_rs_codec::byte_vec")] Vec<u8>);
+pub struct DerCertificate(
+    #[mls_codec(with = "mls_rs_codec::byte_vec")]
+    #[cfg_attr(feature = "serde", serde(with = "crate::vec_serde"))]
+    Vec<u8>,
+);
+
+impl Debug for DerCertificate {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        crate::debug::pretty_bytes(&self.0)
+            .named("DerCertificate")
+            .fmt(f)
+    }
+}
 
 #[cfg_attr(all(feature = "ffi", not(test)), safer_ffi_gen::safer_ffi_gen)]
 impl DerCertificate {
@@ -60,6 +74,7 @@ impl AsRef<[u8]> for DerCertificate {
     all(feature = "ffi", not(test)),
     safer_ffi_gen::ffi_type(clone, opaque)
 )]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 /// A chain of [`DerCertificate`] that is ordered from leaf to root.
 ///
 /// Certificate chains MAY leave out root CA's so long as they are
