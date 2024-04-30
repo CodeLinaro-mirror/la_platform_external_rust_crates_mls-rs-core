@@ -12,7 +12,7 @@
 [package]
 edition = "2021"
 name = "mls-rs-core"
-version = "0.17.1"
+version = "0.18.0"
 exclude = ["test_data"]
 description = "Core components and traits for mls-rs"
 homepage = "https://github.com/awslabs/mls-rs"
@@ -30,11 +30,7 @@ optional = true
 
 [dependencies.hex]
 version = "^0.4.3"
-features = [
-    "serde",
-    "alloc",
-]
-optional = true
+features = ["alloc"]
 default-features = false
 
 [dependencies.itertools]
@@ -42,10 +38,10 @@ version = "0.12"
 optional = true
 
 [dependencies.maybe-async]
-version = "0.2.7"
+version = "0.2.10"
 
 [dependencies.mls-rs-codec]
-version = "0.5.0"
+version = "0.5.2"
 default-features = false
 
 [dependencies.safer-ffi]
@@ -66,6 +62,10 @@ features = [
 ]
 optional = true
 default-features = false
+
+[dependencies.serde_bytes]
+version = "0.11"
+optional = true
 
 [dependencies.serde_json]
 version = "^1.0"
@@ -102,16 +102,22 @@ ffi = [
     "dep:safer-ffi-gen",
 ]
 rfc_compliant = ["x509"]
+serde = [
+    "dep:serde",
+    "zeroize/serde",
+    "hex/serde",
+    "dep:serde_bytes",
+]
 std = [
     "mls-rs-codec/std",
     "zeroize/std",
     "safer-ffi-gen?/std",
     "dep:thiserror",
+    "serde?/std",
 ]
 test_suite = [
-    "dep:serde",
+    "serde",
     "dep:serde_json",
-    "dep:hex",
     "dep:itertools",
 ]
 x509 = []
