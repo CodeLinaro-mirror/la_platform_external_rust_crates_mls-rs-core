@@ -36,10 +36,7 @@ rust_library {
         "std",
         "x509",
     ],
-    cfgs: [
-        "mls_build_async",
-        "mls_build_async",
-    ],
+    cfgs: ["mls_build_async"],
     rustlibs: [
         "libhex",
         "libmls_rs_codec",
